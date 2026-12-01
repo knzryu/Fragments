@@ -57,6 +57,9 @@ public:
 
     // 敵を全削除
     void Clear();
+
+    //倒された敵・通過した敵を削除
+    void RemoveInactiveEnemies(float playerCourseZ);
 };
 
 #endif

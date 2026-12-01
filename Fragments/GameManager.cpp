@@ -137,7 +137,10 @@ bool GameManager::UpdateBulletsAndCombat(
 		player
 	);
 
-	// 3. プレイヤーから200m以上前方に進んだ弾を削除
+	// 3.倒された敵・通過した敵を削除
+	enemyManager.RemoveInactiveEnemies(player.GetCourseZ());
+
+	// 4. プレイヤーから200m以上前方に進んだ弾を削除
 	bulletManager.RemoveOutOfRangeBullets(player.GetCourseZ());
 
 	return isLevelUp;
@@ -197,5 +200,18 @@ bool GameManager::TryShot(const CourseManager& courseManager)
 float GameManager::GetShotCooldown() const
 {
 	return combatManager.GetShotTimer();
+}
+
+// ゲーム内リソースの解放
+void GameManager::Finalize()
+{
+	// プレイヤーモデルを解放
+	player.Finalize();
+
+	// 敵モデルを解放
+	enemyManager.ReleaseModel();
+
+	// 障害物モデルを解放
+	obstacleManager.ReleaseModel();
 }
 

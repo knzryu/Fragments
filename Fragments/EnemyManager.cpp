@@ -146,3 +146,26 @@ void EnemyManager::Clear()
 {
     enemies.clear();
 }
+
+// 倒された敵・通過した敵を削除
+void EnemyManager::RemoveInactiveEnemies(float playerCourseZ)
+{
+    //後ろから順版に確認する
+    for (int i = static_cast<int>(enemies.size()) - 1;
+        i >= 0;
+        i--)
+    {
+        //敵が倒されているか確認
+        bool isDead = enemies[i].IsDead();
+
+        //プレイヤーより10ｍ以上後方にいるか確認
+        bool isPassed =
+            enemies[i].courseZ < playerCourseZ - 10.0f;
+
+        //どちらかの条件を満たしたら削除
+        if (isDead || isPassed)
+        {
+            enemies.erase(enemies.begin() + i);
+        }
+    }
+}

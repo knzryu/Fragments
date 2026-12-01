@@ -50,6 +50,9 @@ public:
 	//ゲームの初期化
 	void Initialize(const CourseManager& courseManager);
 
+	// ゲーム内リソースの解放
+	void Finalize();
+
 	//ゲーム全体のリセット
 	void ResetRun(const CourseManager& courseManager);
 
