@@ -7,7 +7,7 @@
 bool Boss::LoadModel()
 {
     
-    // レーザー用テクスチャを読み込む
+    // レーザー用テクスチャ
     if (laserTextureHandle == -1)
     {
         laserTextureHandle =
@@ -31,7 +31,7 @@ bool Boss::LoadModel()
         return true;
     }
 
-    // アニメーション内蔵モデルを読み込む
+    // アニメーション内蔵モデル
     modelHandle = MV1LoadModel(
         "Resource/Boss/TitanModel_Animated.mv1"
     );
