@@ -120,7 +120,35 @@ void Boss::ReleaseModel()
     animTotalTime = 0.0f;
 }
 
-// 大ボスの更新
+// ボスの出現処理
+void Boss::Spawn(float startCourseZ, float startLaneOffset, const CourseManager& courseManager)
+{
+    bossCourseZ = startCourseZ;
+
+    laneOffset = startLaneOffset;
+    targetLaneOffset = startLaneOffset;
+
+    currentLane = 1;
+
+    hp = maxHP;
+    active = true;
+
+    action = BossAction::Idle;
+    actionTimer = 0.0f;
+
+    // 初期位置を計算
+    CoursePoint center =
+        courseManager.GetPosition(bossCourseZ);
+
+    CoursePoint right =
+        courseManager.GetRight(bossCourseZ);
+
+    x = center.x + right.x * laneOffset;
+    z = center.z + right.z * laneOffset;
+    y = 0.0f;
+}
+
+// ボスの更新処理
 void Boss::Update(float deltaTime, const CourseManager& courseManager)
 {
     // ボスが出現していない場合は更新しない
@@ -270,7 +298,33 @@ void Boss::Update(float deltaTime, const CourseManager& courseManager)
     );
 }
 
-// ボスの描画
+// ボス移動処理
+void Boss::UpdateLane(float deltaTime)
+{
+    float difference = targetLaneOffset - laneOffset;
+
+    float moveDistance = laneMoveSpeed * deltaTime;
+
+    // 目標までの距離が移動量以下なら到着
+    if (std::fabs(difference) <= moveDistance)
+    {
+        laneOffset = targetLaneOffset;
+    }
+    else
+    {
+        // 目標方向へ移動
+        if (difference > 0.0f)
+        {
+            laneOffset += moveDistance;
+        }
+        else
+        {
+            laneOffset -= moveDistance;
+        }
+    }
+}
+
+// ボスの描画処理
 void Boss::Draw()
 {
     if (!active)
@@ -319,36 +373,8 @@ void Boss::Draw()
     }
 }
 
-// ボスの出現
-void Boss::Spawn(float startCourseZ,float startLaneOffset,const CourseManager& courseManager)
-{
-    bossCourseZ = startCourseZ;
 
-    laneOffset = startLaneOffset;
-    targetLaneOffset = startLaneOffset;
-
-    currentLane = 1;
-
-    hp = maxHP;
-    active = true;
-
-    action = BossAction::Idle;
-    actionTimer = 0.0f;
-
-    // 初期位置を計算
-    CoursePoint center =
-        courseManager.GetPosition(bossCourseZ);
-
-    CoursePoint right =
-        courseManager.GetRight(bossCourseZ);
-
-    x = center.x + right.x * laneOffset;
-    z = center.z + right.z * laneOffset;
-    y = 0.0f;
-}
-
-
-// 弾がボスに命中したか判定
+// 弾とボスの当たり判定処理
 bool Boss::IsHit(
     float bulletPreviousCourseZ,
     float bulletCourseZ,
@@ -398,7 +424,7 @@ bool Boss::IsLaserHit(
 }
 
 
-// ダメージを受ける
+// ダメージ処理
 void Boss::TakeDamage(int damage)
 {
     if (!active || IsDead() || damage <= 0)
@@ -417,33 +443,7 @@ void Boss::TakeDamage(int damage)
 }
 
 
-// レーンを滑らかに移動させる
-void Boss::UpdateLane(float deltaTime)
-{
-    float difference = targetLaneOffset - laneOffset;
-
-    float moveDistance = laneMoveSpeed * deltaTime;
-
-    // 目標までの距離が移動量以下なら到着
-    if (std::fabs(difference) <= moveDistance)
-    {
-        laneOffset = targetLaneOffset;
-    }
-    else
-    {
-        // 目標方向へ移動
-        if (difference > 0.0f)
-        {
-            laneOffset += moveDistance;
-        }
-        else
-        {
-            laneOffset -= moveDistance;
-        }
-    }
-}
-
-
+//初期化処理
 void Boss::Reset()
 {
     // HPを最大HPに戻す
@@ -475,6 +475,7 @@ void Boss::Reset()
     }
 }
 
+//Getter / Setter
 BossAction Boss::GetAction() const
 {
     return action;

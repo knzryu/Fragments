@@ -32,7 +32,6 @@ private:
 
 	bool active = false;
 
-
     // Œ»İ‚Ìs“®ó‘Ô
     BossAction action = BossAction::Idle;
 
