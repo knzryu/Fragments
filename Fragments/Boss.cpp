@@ -157,7 +157,7 @@ void Boss::Update(float deltaTime, const CourseManager& courseManager)
         return;
     }
 
-    // 再生時間を進める（30FPS想定）
+    // 再生時間を進める
     actionTimer += deltaTime;
 
     switch (action)

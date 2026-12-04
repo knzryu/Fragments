@@ -15,7 +15,7 @@ private:
 	float lookAheadDistance = 6.0f;
 
 	float cameraHeight = 4.5f;
-	float targetHeight = 1.5f;
+	float targetHeight = 1.6f;
 
 	// ƒJƒƒ‰‚ÌŒ»İˆÊ’u
 	VECTOR position = { 0.0f, 0.0f, 0.0f };

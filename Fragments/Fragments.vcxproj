@@ -135,6 +135,7 @@
     </Link>
   </ItemDefinitionGroup>
   <ItemGroup>
+    <ClCompile Include="AbilitySelectScene.cpp" />
     <ClCompile Include="Boss.cpp" />
     <ClCompile Include="BossManager.cpp" />
     <ClCompile Include="Bullet.cpp" />
@@ -156,8 +157,10 @@
     <ClCompile Include="RankingManager.cpp" />
     <ClCompile Include="ResultScene.cpp" />
     <ClCompile Include="Spline.cpp" />
+    <ClCompile Include="TitleScene.cpp" />
   </ItemGroup>
   <ItemGroup>
+    <ClInclude Include="AbilitySelectScene.h" />
     <ClInclude Include="Boss.h" />
     <ClInclude Include="BossManager.h" />
     <ClInclude Include="Bullet.h" />
@@ -181,6 +184,7 @@
     <ClInclude Include="ResultData.h" />
     <ClInclude Include="ResultScene.h" />
     <ClInclude Include="Spline.h" />
+    <ClInclude Include="TitleScene.h" />
   </ItemGroup>
   <Import Project="$(VCTargetsPath)\Microsoft.Cpp.targets" />
   <ImportGroup Label="ExtensionTargets">
