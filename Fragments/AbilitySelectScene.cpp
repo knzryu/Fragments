@@ -73,7 +73,7 @@ void AbilitySelectScene::Draw() const
         GetColor(100, 220, 255)
     );
 
-    // ATTACK CARD
+    // ダメージ
     DrawBox(
         560, 430, 820, 700,
         GetColor(100, 45, 55),
@@ -98,7 +98,7 @@ void AbilitySelectScene::Draw() const
         GetColor(255, 255, 255)
     );
 
-    // BULLET SIZE CARD
+    // 　サイズ
     DrawBox(
         840, 430, 1100, 700,
         GetColor(35, 85, 60),
@@ -123,7 +123,7 @@ void AbilitySelectScene::Draw() const
         GetColor(255, 255, 255)
     );
 
-    // COOLDOWN CARD
+    // クールダウン
     DrawBox(
         1120, 430, 1380, 700,
         GetColor(35, 60, 100),

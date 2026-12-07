@@ -1,6 +1,35 @@
 #include "DxLib.h"
 #include "ResultScene.h"
 
+//ResultScene.cpp内だけで使用する定数・関数
+namespace
+{
+    // リトライボタンの範囲
+    constexpr int RETRY_LEFT = 600;
+    constexpr int RETRY_TOP = 825;
+    constexpr int RETRY_RIGHT = 855;
+    constexpr int RETRY_BOTTOM = 930;
+
+    // タイトルボタンの範囲
+    constexpr int TITLE_LEFT = 1065;
+    constexpr int TITLE_TOP = 825;
+    constexpr int TITLE_RIGHT = 1320;
+    constexpr int TITLE_BOTTOM = 930;
+
+    // 座標が矩形の内側にあるか判定する
+    bool IsPointInside(
+        int x,
+        int y,
+        int left,
+        int top,
+        int right,
+        int bottom)
+    {
+        return x >= left && x <= right &&
+            y >= top && y <= bottom;
+    }
+}
+
 // リザルト画面の初期化
 void ResultScene::Initialize(const ResultData& data)
 {
@@ -18,6 +47,47 @@ void ResultScene::Initialize(const ResultData& data)
 void ResultScene::Update()
 {
     // 現段階では更新処理なし
+}
+
+//リザルト画面のボタン入力
+ResultAction ResultScene::HandleInput(bool leftClickDown) const
+{
+    //左クリックされていなければ何もしない
+    if (!leftClickDown)
+    {
+        return ResultAction::None;
+    }
+
+    //マウスの座標を取得
+    int mouseX, mouseY;
+    GetMousePoint(&mouseX, &mouseY);
+
+    // リトライボタン
+    if (IsPointInside(
+        mouseX,
+        mouseY,
+        RETRY_LEFT,
+        RETRY_TOP,
+        RETRY_RIGHT,
+        RETRY_BOTTOM))
+    {
+        return ResultAction::Retry;
+    }
+
+    // TITLEボタン
+    if (IsPointInside(
+        mouseX,
+        mouseY,
+        TITLE_LEFT,
+        TITLE_TOP,
+        TITLE_RIGHT,
+        TITLE_BOTTOM))
+    {
+        return ResultAction::ReturnToTitle;
+    }
+
+    // どちらのボタンも押されていない
+    return ResultAction::None;
 }
 
 // リザルト画面の描画
@@ -88,12 +158,20 @@ void ResultScene::Draw()
     GetMousePoint(&mouseX, &mouseY);
 
     // RETRYボタン
-    bool retryHover =
-        mouseX >= 600 && mouseX <= 855 &&
-        mouseY >= 825 && mouseY <= 930;
+    bool retryHover = IsPointInside(
+        mouseX,
+        mouseY,
+        RETRY_LEFT,
+        RETRY_TOP,
+        RETRY_RIGHT,
+        RETRY_BOTTOM
+    );
 
     DrawBox(
-        600, 825, 855, 930,
+        RETRY_LEFT,
+        RETRY_TOP,
+        RETRY_RIGHT,
+        RETRY_BOTTOM,
         retryHover
         ? GetColor(40, 150, 220)
         : GetColor(20, 80, 150),
@@ -108,12 +186,20 @@ void ResultScene::Draw()
     );
 
     // TITLEボタン
-    bool titleHover =
-        mouseX >= 1065 && mouseX <= 1320 &&
-        mouseY >= 825 && mouseY <= 930;
+    bool titleHover = IsPointInside(
+        mouseX,
+        mouseY,
+        TITLE_LEFT,
+        TITLE_TOP,
+        TITLE_RIGHT,
+        TITLE_BOTTOM
+    );
 
     DrawBox(
-        1065, 825, 1320, 930,
+        TITLE_LEFT,
+        TITLE_TOP,
+        TITLE_RIGHT,
+        TITLE_BOTTOM,
         titleHover
         ? GetColor(40, 150, 220)
         : GetColor(20, 80, 150),

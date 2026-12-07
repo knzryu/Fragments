@@ -474,12 +474,11 @@ int WINAPI WinMain(
         // リザルト画面のボタン入力
         if (gameManager.GetGameState() == GameState::Result && leftClickDown)
         {
-            int mouseX, mouseY;
-            GetMousePoint(&mouseX, &mouseY);
+            // ResultSceneに入力判定を依頼
+            ResultAction action = resultScene.HandleInput(leftClickDown);
 
             // RETRYボタン
-            if (mouseX >= 600 && mouseX <= 855 &&
-                mouseY >= 825 && mouseY <= 930)
+            if (action == ResultAction::Retry)
             {
                 // コースを初期状態に戻す
                 courseManager.Initialize();
@@ -500,8 +499,7 @@ int WINAPI WinMain(
             }
 
             // TITLEボタン
-            else if (mouseX >= 1065 && mouseX <= 1320 &&
-                mouseY >= 825 && mouseY <= 930)
+            else if (action == ResultAction::ReturnToTitle)
             {
                 // コースを初期状態に戻す
                 courseManager.Initialize();
