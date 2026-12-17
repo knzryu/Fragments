@@ -3,7 +3,7 @@
 #include <math.h>
 
 //プレイヤーを3Dの立方体として描画
-void Player::Initialize()
+bool Player::Initialize()
 {
     //初期化処理
     x = 0.0f;
@@ -36,7 +36,7 @@ void Player::Initialize()
     if (modelHandle == -1)
     {
         printfDx("PlayerModel.mv1の読み込みに失敗しました");
-        return;
+        return false;
     }
 
   
@@ -75,6 +75,8 @@ void Player::Initialize()
     {
         printfDx("モデルにアニメーションがありません");
     }
+
+	return true;
 }
 
 void Player::Reset()

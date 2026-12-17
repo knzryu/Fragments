@@ -48,7 +48,7 @@ private:
 
 public:
 	//ゲームの初期化
-	void Initialize(const CourseManager& courseManager);
+	bool Initialize(const CourseManager& courseManager);
 
 	// ゲーム内リソースの解放
 	void Finalize();

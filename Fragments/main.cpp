@@ -216,7 +216,24 @@ int WINAPI WinMain(
     //プレイヤーの移動
     GameManager gameManager;
 
-    gameManager.Initialize(courseManager);
+    //ゲーム全体の初期化
+    if(!gameManager.Initialize(courseManager))
+    {
+        MessageBox(
+            NULL,
+            "GameManager Initialization Failed",
+            "Error",
+            MB_OK
+        );
+
+        // 先に読み込んだリソースを解放
+        DeleteGraph(titleBackgroundHandle);
+        DeleteGraph(skyboxTexture);
+        MV1DeleteModel(skyboxHandle);
+
+        DxLib_End();
+        return -1;
+    }
 
     RankingManager rankingManager;
 

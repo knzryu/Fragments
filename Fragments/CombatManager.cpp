@@ -1,7 +1,7 @@
 #include "CombatManager.h"
 #include "Enemy.h"
 #include "Collision.h"
-
+#include <cmath>
 
 // クールタイム初期化
 void CombatManager::Initialize()
@@ -62,14 +62,6 @@ bool CombatManager::Update(
             continue;
         }
 
-        // 敵の当たり判定範囲
-        float enemyMinX = enemy.x - 0.5f;
-        float enemyMaxX = enemy.x + 0.5f;
-        float enemyMinY = enemy.y;
-        float enemyMaxY = enemy.y + 2.0f;
-        float enemyMinZ = enemy.z - 0.5f;
-        float enemyMaxZ = enemy.z + 0.5f;
-
         // すべての弾を後ろから確認
         for (int i = bulletManager.GetCount() - 1; i >= 0; i--)
         {
@@ -81,25 +73,38 @@ bool CombatManager::Update(
                 continue;
             }
 
-            // 弾の当たり判定範囲
-            float bulletMinX = bullet.x - bullet.size;
-            float bulletMaxX = bullet.x + bullet.size;
+            // 敵の当たり判定サイズ
+            constexpr float ENEMY_HALF_WIDTH = 0.5f;
+            constexpr float ENEMY_HALF_DEPTH = 0.5f;
+            constexpr float ENEMY_HEIGHT = 2.0f;
 
-            float bulletMinY = bullet.y - bullet.size;
-            float bulletMaxY = bullet.y + bullet.size;
-
-            float bulletMinZ = bullet.z - bullet.size;
-            float bulletMaxZ = bullet.z + bullet.size;
-
-            // 敵と弾の衝突判定
-            bool isHit = IsCollidingAABB(
-                bulletMinX, bulletMaxX,
-                bulletMinY, bulletMaxY,
-                bulletMinZ, bulletMaxZ,
-                enemyMinX, enemyMaxX,
-                enemyMinY, enemyMaxY,
-                enemyMinZ, enemyMaxZ
+            // 横方向の衝突判定
+            float distanceX = std::fabs(
+                bullet.laneOffset - enemy.laneOffset
             );
+
+            bool hitX =
+                distanceX <= ENEMY_HALF_WIDTH + bullet.size;
+
+            // 奥行き方向の衝突判定
+            // 弾が移動した区間と敵の範囲を比較する
+            float enemyMinZ =
+                enemy.courseZ - ENEMY_HALF_DEPTH - bullet.size;
+
+            float enemyMaxZ =
+                enemy.courseZ + ENEMY_HALF_DEPTH + bullet.size;
+
+            bool hitZ =
+                bullet.previousCourseZ <= enemyMaxZ &&
+                bullet.courseZ >= enemyMinZ;
+
+            // 高さ方向の衝突判定
+            bool hitY =
+                bullet.y + bullet.size >= enemy.y &&
+                bullet.y - bullet.size <= enemy.y + ENEMY_HEIGHT;
+
+            // 3方向すべてが重なっていれば命中
+            bool isHit = hitX && hitY && hitZ;
 
             if (isHit)
             {

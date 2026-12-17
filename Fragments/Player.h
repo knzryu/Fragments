@@ -125,7 +125,7 @@ public:
     void SetShotCooldown(float newCooldown);
 
     //‰Šú‰»
-	void Initialize();
+	bool Initialize();
 
     //ƒŠƒZƒbƒg
     void Reset();

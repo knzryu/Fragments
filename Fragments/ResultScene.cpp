@@ -33,6 +33,14 @@ namespace
 // リザルト画面の初期化
 void ResultScene::Initialize(const ResultData& data)
 {
+
+    // 既にフォントが作成されていたら解放する
+    if (fontHandle != -1)
+    {
+        DeleteFontToHandle(fontHandle);
+        fontHandle = -1;
+    }
+
     // 結果データを保存
     resultData = data;
 

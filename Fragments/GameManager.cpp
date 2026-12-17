@@ -3,9 +3,13 @@
 
 
 //ゲームの初期化
-void GameManager::Initialize(const CourseManager& courseManager)
+bool GameManager::Initialize(const CourseManager& courseManager)
 {
-	player.Initialize();
+	//プレイヤーの初期化
+	if (!player.Initialize())
+	{
+		return false;
+	}
 
 	combatManager.Initialize();
 
@@ -18,6 +22,8 @@ void GameManager::Initialize(const CourseManager& courseManager)
 	survivalTime = 0.0f;
 	resultData = ResultData{};
 	resultInitialized = false;
+
+	return true;
 }
 
 
