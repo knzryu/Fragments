@@ -152,6 +152,7 @@
     <ClCompile Include="Obstacle.cpp" />
     <ClCompile Include="ObstacleManager.cpp" />
     <ClCompile Include="Player.cpp" />
+    <ClCompile Include="PlayerCollisionManager.cpp" />
     <ClCompile Include="PlayerController.cpp" />
     <ClCompile Include="PlayerProgress.cpp" />
     <ClCompile Include="RankingManager.cpp" />
@@ -177,6 +178,7 @@
     <ClInclude Include="Obstacle.h" />
     <ClInclude Include="ObstacleManager.h" />
     <ClInclude Include="Player.h" />
+    <ClInclude Include="PlayerCollisionManager.h" />
     <ClInclude Include="PlayerController.h" />
     <ClInclude Include="PlayerProgress.h" />
     <ClInclude Include="RankingManager.h" />

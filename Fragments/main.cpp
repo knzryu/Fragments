@@ -19,6 +19,7 @@
 #include "RankingManager.h"
 #include "AbilitySelectScene.h"
 #include "TitleScene.h"
+#include "PlayerCollisionManager.h"
 
 // ゲームの状態をリセットする関数
 void ResetGame(
@@ -302,6 +303,7 @@ int WINAPI WinMain(
 
     PlayerController playerController;
 
+    PlayerCollisionManager playerCollisionManager;
 
     Camera camera;
     
@@ -587,98 +589,16 @@ int WINAPI WinMain(
         }
 
         //障害物との衝突判定
+        // プレイヤーの衝突判定
         if (gameManager.GetGameState() == GameState::Playing)
         {
-            // プレイヤーの当たり判定範囲
-            float playerMinX = player.GetX() - 0.5f;
-            float playerMaxX = player.GetX() + 0.5f;
-            float playerMinY = 0.0f;
-            float playerMaxY = 2.0f;
-            float playerMinZ = player.GetZ() - 0.5f;
-            float playerMaxZ = player.GetZ() + 0.5f;
-
-            // すべての障害物をチェック
-            for (int i = 0; i < obstacleManager.GetCount(); i++)
+            if (playerCollisionManager.CheckCollision(
+                player,
+                obstacleManager,
+                enemyManager,
+                bossManager))
             {
-                //i番目の障害物を取得
-                Obstacle& obstacle = obstacleManager.GetObstacle(i);
-
-                bool isColliding = IsCollidingAABB(
-                    playerMinX, playerMaxX,
-                    playerMinY, playerMaxY,
-                    playerMinZ, playerMaxZ,
-                    obstacle.minX, obstacle.maxX,
-                    obstacle.minY, obstacle.maxY,
-                    obstacle.minZ, obstacle.maxZ
-                );
-
-                if (isColliding)
-                {
-                    gameManager.SetGameState(GameState::GameOver);
-                    break;
-                }
-            }
-            // 敵との衝突判定
-            if (gameManager.GetGameState() == GameState::Playing)
-            {
-                // すべての敵をチェック
-                for (int i = 0; i < enemyManager.GetCount(); i++)
-                {
-                    // i番目の敵を取得
-                    Enemy& enemy = enemyManager.GetEnemy(i);
-
-                    // 倒されている敵は無視
-                    if (enemy.IsDead())
-                    {
-                        continue;
-                    }
-
-                    // 敵の当たり判定範囲
-                    float enemyMinX = enemy.x - 0.5f;
-                    float enemyMaxX = enemy.x + 0.5f;
-
-                    float enemyMinY = enemy.y + 1.0f;
-                    float enemyMaxY = enemy.y + 3.0f;
-
-                    float enemyMinZ = enemy.z - 0.5f;
-                    float enemyMaxZ = enemy.z + 0.5f;
-
-                    // プレイヤーと敵の衝突判定
-                    bool isColliding = IsCollidingAABB(
-                        playerMinX, playerMaxX,
-                        playerMinY, playerMaxY,
-                        playerMinZ, playerMaxZ,
-                        enemyMinX, enemyMaxX,
-                        enemyMinY, enemyMaxY,
-                        enemyMinZ, enemyMaxZ
-                    );
-
-                    if (isColliding)
-                    {
-                        // プレイヤーに1ダメージ
-                        player.TakeDamage(1);
-
-                        // HPが0になったらゲームオーバー
-                        if (player.GetHP() <= 0)
-                        {
-                            gameManager.SetGameState(GameState::GameOver);
-                            break;
-                        }
-                    }
-                }
-            }
-            // ボスのレーザーとの衝突判定
-            if (gameManager.GetGameState() == GameState::Playing)
-            {
-                bool isLaserHit = bossManager.IsPlayerHitByLaser(
-                    VGet(playerMinX, playerMinY, playerMinZ),
-                    VGet(playerMaxX, playerMaxY, playerMaxZ)
-                );
-
-                if (isLaserHit)
-                {
-                    gameManager.SetGameState(GameState::GameOver);
-                }
+                gameManager.SetGameState(GameState::GameOver);
             }
         }
         
