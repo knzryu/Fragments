@@ -383,3 +383,4 @@ Thumbs.db
 # Runtime assets must be committed so the project works on other PCs.
 # DxLib runtime log
 /Fragments/Log.txt
+/Fragments/Ranking.txt
