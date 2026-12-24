@@ -14,7 +14,6 @@ bool Player::Initialize()
     // 能力値を初期化
     hp = INITIAL_HP;
     attackPower = INITIAL_ATTACK_POWER;
-    bulletSpeed = INITIAL_BULLET_SPEED;
     bulletSize = INITIAL_BULLET_SIZE;
     shotCooldown = INITIAL_SHOT_COOLDOWN;
 
@@ -96,7 +95,6 @@ void Player::Reset()
     // 能力値を初期化
     hp = INITIAL_HP;
     attackPower = INITIAL_ATTACK_POWER;
-    bulletSpeed = INITIAL_BULLET_SPEED;
     bulletSize = INITIAL_BULLET_SIZE;
     shotCooldown = INITIAL_SHOT_COOLDOWN;
 
@@ -260,18 +258,6 @@ int Player::GetAttackPower() const
 void Player::SetAttackPower(int newPower)
 {
     attackPower = newPower;
-}
-
-// 弾速の取得
-float Player::GetBulletSpeed() const
-{
-    return bulletSpeed;
-}
-
-// 弾速の設定
-void Player::SetBulletSpeed(float newSpeed)
-{
-    bulletSpeed = newSpeed;
 }
 
 // 弾サイズの取得

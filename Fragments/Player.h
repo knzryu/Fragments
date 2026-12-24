@@ -14,8 +14,7 @@ private:
     static constexpr float INITIAL_FORWARD_SPEED = 30.0f;
     //左右
     static constexpr float INITIAL_SIDE_SPEED = 5.8;
-    //弾スピード
-    static constexpr float INITIAL_BULLET_SPEED = 30.0f;
+    
     //弾サイズ
     static constexpr float INITIAL_BULLET_SIZE = 0.15f;
     // プレイヤーの能力値の初期値
@@ -41,7 +40,6 @@ private:
     // プレイヤーの能力値
     int hp = INITIAL_HP;
     int attackPower = INITIAL_ATTACK_POWER;
-    float bulletSpeed = INITIAL_BULLET_SPEED;
     float bulletSize = INITIAL_BULLET_SIZE;
     float shotCooldown = INITIAL_SHOT_COOLDOWN;
 
@@ -112,9 +110,6 @@ public:
     int GetAttackPower()const;
     void SetAttackPower(int newPower);
 
-    //弾速の取得・設定
-    float GetBulletSpeed()const;
-    void SetBulletSpeed(float newSpeed);
 
     //弾サイズの取得・設定
     float GetBulletSize() const;
