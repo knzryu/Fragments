@@ -149,13 +149,16 @@ void Boss::Spawn(float startCourseZ, float startLaneOffset, const CourseManager&
 }
 
 // ボスの更新処理
-void Boss::Update(float deltaTime, const CourseManager& courseManager)
+void Boss::Update(float playerCourseZ, float deltaTime, const CourseManager& courseManager)
 {
     // ボスが出現していない場合は更新しない
     if (!active || IsDead())
     {
         return;
     }
+
+    // プレイヤーの30m先に位置を維持
+    bossCourseZ = playerCourseZ + FOLLOW_DISTANCE;
 
     // 再生時間を進める
     actionTimer += deltaTime;
@@ -243,8 +246,11 @@ void Boss::Update(float deltaTime, const CourseManager& courseManager)
 
 
 
-    // レーザーの予兆中だけ方向を更新する
-    if (action == BossAction::Warning)
+    // 攻撃関連の状態ではレーザーの位置と方向を更新
+    if (action == BossAction::Warning ||
+        action == BossAction::Charging ||
+        action == BossAction::Attacking ||
+        action == BossAction::Recovery)
     {
         // コースの進行方向を取得
         CoursePoint forward =

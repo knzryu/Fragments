@@ -49,6 +49,8 @@ private:
 	float y = 0.0f;
 	float z = 0.0f;
 
+    //ボスとプレイヤーの距離 
+    static constexpr float FOLLOW_DISTANCE = 30.0f;
 
     // ボスのコース上の位置
     float bossCourseZ = 0.0f;
@@ -94,7 +96,7 @@ public:
     void ReleaseModel();
 
     // ボスの更新
-    void Update(float deltaTime, const CourseManager& courseManager);
+    void Update(float playerCourseZ, float deltaTime, const CourseManager& courseManager);
 
     // ボスの描画
     void Draw();

@@ -9,6 +9,9 @@ private:
     //HPはEnemy自身が管理
     int hp = 1;
 
+    float directionX = 0.0f;
+    float directionZ = 1.0f;
+
 public:
     // ワールド座標
     float x = 0.0f;

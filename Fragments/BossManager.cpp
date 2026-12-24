@@ -74,18 +74,18 @@ void BossManager::Update(
         boss.IsActive() &&
         !boss.IsDead())
     {
-        boss.Update(deltaTime, courseManager);
+        boss.Update(playerCourseZ, deltaTime, courseManager);
     }
 
     // ボス撃破判定
     if (phase == BossPhase::Battle && boss.IsDead())
     {
-        // 次のボス出現距離を1000m先に設定
-        nextBossDistance += 1000.0f;
+        // Bossを倒した地点から1000m先に次の出現位置を設定
+        nextBossDistance = playerCourseZ + 1000.0f;
 
         // ボスの状態をリセット
         boss.Reset();
-
+        
         // 通常プレイに戻す
         phase = BossPhase::Normal;
     }

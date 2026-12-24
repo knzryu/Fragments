@@ -11,6 +11,10 @@ public:
     float courseZ = 0.0f;
     float laneOffset = 0.0f;
 
+    //Œü‚«
+    float directionX = 0.0f;
+    float directionZ = 1.0f;
+
     // áŠQ•¨‚Ì‘å‚«‚³
     float width = 2.3f;
     float height = 3.3f;

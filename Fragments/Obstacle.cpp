@@ -1,6 +1,6 @@
 #include "DxLib.h"
 #include "Obstacle.h"
-
+#include <cmath>
 
 
 // 障害物の描画
@@ -11,7 +11,14 @@ void Obstacle::Draw(int modelHandle)
     float centerX = (minX + maxX) / 2.0f;
     float centerZ = (minZ + maxZ) / 2.0f;
 
-    // 確認用：モデルを地面から大きく浮かせる
+    float angle = std::atan2(directionX, directionZ);
+
+    MV1SetRotationXYZ(
+        modelHandle,
+        VGet(0.0f, angle, 0.0f)
+    );
+
+    // 確認用：モデルを地面から浮かせる
     MV1SetPosition(
         modelHandle,
         VGet(centerX, minY + 0.08f, centerZ)
@@ -33,6 +40,11 @@ void Obstacle::UpdatePosition(const CourseManager& courseManager)
     // 道路の中心から横方向にずらした障害物の中心座標
     float centerX = center.x + right.x * laneOffset;
     float centerZ = center.z + right.z * laneOffset;
+
+    CoursePoint direction = courseManager.GetDirection(courseZ);
+
+    directionX = direction.x;
+    directionZ = direction.z;
 
     // X方向の境界値
     minX = centerX - width / 2.0f;

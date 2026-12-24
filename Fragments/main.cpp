@@ -391,9 +391,9 @@ int WINAPI WinMain(
             // プレイヤーの進行位置に合わせて古い制御点を削除 
             courseManager.RemoveOldPoints(player.GetCourseZ());
 
-            // GameManagerにゲーム全体の更新を依頼
-            bool canMoveForward =
-                bossManager.GetPhase() != BossPhase::Battle;
+			// ボス戦中もPlayerは前進するが、ボス戦中はコースの生成を停止する
+            bool canMoveForward = true;
+                
 
             gameManager.Update(
                 deltaTime,
