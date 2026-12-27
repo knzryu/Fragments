@@ -212,6 +212,30 @@ CoursePoint CourseManager::GetPosition(float z) const
 {
     int count = static_cast<int>(controlPoints.size());
 
+    //制御店が存在しない場合
+    if (count == 0)
+    {
+        return { 0.0f, 0.0f };
+    }
+
+    //制御点が4個未満の場合はスプライン補間できない
+    if (count < 4)
+    {
+        if (z <= controlPoints.front().z)
+        {
+            return controlPoints.front();
+        }
+
+        return controlPoints.back();
+    }
+
+    // 補間可能な範囲より手前なら先頭側の点を返す
+    if (z <= controlPoints[1].z)
+    {
+        return controlPoints[1];
+    }
+
+    // 指定したZ座標が含まれる区間を探す
     for (int i = 0; i < count - 3; i++)
     {
         const CoursePoint& p1 = controlPoints[i + 1];
@@ -231,24 +255,43 @@ CoursePoint CourseManager::GetPosition(float z) const
         }
     }
 
-    return controlPoints.back();
+    // 補間可能な範囲より後ろなら末尾側の点を返す
+    return controlPoints[count - 2];
 }
 
 
 // 指定したZ座標の進行方向を取得する
 CoursePoint CourseManager::GetDirection(float z) const
 {
+    int count = static_cast<int>(controlPoints.size());
+
+    // 制御点が4個未満なら初期方向を返す
+    if (count < 4)
+    {
+        return { 0.0f, 1.0f };
+    }
+
     const float delta = 0.1f;
 
-    CoursePoint ahead = GetPosition(z + delta);
-    CoursePoint behind = GetPosition(z - delta);
+    // 補間可能な範囲に制限する
+    float minZ = controlPoints[1].z;
+    float maxZ = controlPoints[count - 2].z;
+
+    z = std::max(minZ, std::min(maxZ, z));
+
+    // 前後の位置を取得する
+    float aheadZ = std::min(z + delta, maxZ);
+    float behindZ = std::max(z - delta, minZ);
+
+    CoursePoint ahead = GetPosition(aheadZ);
+    CoursePoint behind = GetPosition(behindZ);
 
     float dx = ahead.x - behind.x;
     float dz = ahead.z - behind.z;
 
     float length = std::sqrt(dx * dx + dz * dz);
 
-    if (length == 0.0f)
+    if (length <= 0.0001f)
     {
         return { 0.0f, 1.0f };
     }

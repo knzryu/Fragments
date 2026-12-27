@@ -107,7 +107,14 @@ bool PlayerCollisionManager::CheckCollision(
 
     if (isLaserHit)
     {
-        return true;
+        // プレイヤーに1ダメージ
+        player.TakeDamage(1);
+
+        // HPが0になったらゲームオーバー
+        if (player.GetHP() <= 0)
+        {
+            return true;
+        }
     }
 
     return false;

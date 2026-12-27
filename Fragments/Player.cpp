@@ -5,6 +5,13 @@
 //プレイヤーを3Dの立方体として描画
 bool Player::Initialize()
 {
+
+    // リソース関連のハンドルを初期化
+    modelHandle = -1;
+    attachIndex = -1;
+    animTotalTime = 0.0f;
+    animTime = 0.0f;
+
     //初期化処理
     x = 0.0f;
     z = 0.0f;
@@ -43,11 +50,6 @@ bool Player::Initialize()
     // モデルが持っているアニメーション数を確認
     int animNum = MV1GetAnimNum(modelHandle);
 
-
-    // 初期値を設定
-    attachIndex = -1;
-    animTotalTime = 0.0f;
-    animTime = 0.0f;
 
     if (animNum > 0)
     {
@@ -302,9 +304,21 @@ void Player::Finalize()
     // モデルが読み込まれている場合だけ解放する
     if (modelHandle != -1)
     {
+        // アニメーションを解除
+        if (attachIndex != -1)
+        {
+            MV1DetachAnim(modelHandle, attachIndex);
+            attachIndex = -1;
+        }
+
+        // モデルを解放
         MV1DeleteModel(modelHandle);
         modelHandle = -1;
     }
+
+    // アニメーション情報を初期化
+    animTime = 0.0f;
+    animTotalTime = 0.0f;
 }
 
 void Player::UpdateAnimation(float deltaTime)

@@ -114,6 +114,9 @@ int WINAPI WinMain(
     {
         MessageBox(NULL, "Skybox Load Failed",
             "Error", MB_OK);
+
+        DeleteGraph(titleBackgroundHandle);
+
         DxLib_End();
         return -1;
     }
@@ -125,7 +128,10 @@ int WINAPI WinMain(
     {
         MessageBox(NULL, "Skybox Texture Load Failed",
             "Error", MB_OK);
+
         MV1DeleteModel(skyboxHandle);
+        DeleteGraph(titleBackgroundHandle);
+
         DxLib_End();
         return -1;
     }
@@ -233,6 +239,9 @@ int WINAPI WinMain(
             MB_OK
         );
 
+        // 初期化途中のリソースを解放
+        gameManager.Finalize();
+
         // 先に読み込んだリソースを解放
         DeleteGraph(titleBackgroundHandle);
         DeleteGraph(skyboxTexture);
@@ -265,6 +274,14 @@ int WINAPI WinMain(
             MB_OK
         );
 
+        // GameManagerが所有するリソースを解放
+        gameManager.Finalize();
+
+        // タイトル・Skyboxのリソースを解放
+        DeleteGraph(titleBackgroundHandle);
+        DeleteGraph(skyboxTexture);
+        MV1DeleteModel(skyboxHandle);
+
         DxLib_End();
         return -1;
     }
@@ -286,6 +303,12 @@ int WINAPI WinMain(
             MB_OK
         );
 
+        gameManager.Finalize();
+
+        DeleteGraph(titleBackgroundHandle);
+        DeleteGraph(skyboxTexture);
+        MV1DeleteModel(skyboxHandle);
+
         DxLib_End();
         return -1;
     }
@@ -299,6 +322,16 @@ int WINAPI WinMain(
             "Error",
             MB_OK
         );
+
+        // BossManagerのリソースを解放
+        bossManager.ReleaseModel();
+
+        // GameManagerが所有するリソースを解放
+        gameManager.Finalize();
+
+        DeleteGraph(titleBackgroundHandle);
+        DeleteGraph(skyboxTexture);
+        MV1DeleteModel(skyboxHandle);
 
         DxLib_End();
         return -1;

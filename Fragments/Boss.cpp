@@ -38,6 +38,11 @@ bool Boss::LoadModel()
 
     if (modelHandle == -1)
     {
+        printf("Boss Model Load Failed\n");
+
+        // “r’†‚Ü‚Å“Ç‚İ‚ñ‚¾ƒŠƒ\[ƒX‚ğ‰ğ•ú
+        ReleaseModel();
+
         return false;
     }
 
