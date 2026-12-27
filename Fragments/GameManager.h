@@ -12,6 +12,7 @@
 #include "GameState.h"
 #include "ResultData.h"
 
+
 class GameManager
 {
 private:
@@ -36,6 +37,8 @@ private:
 
 	// 戦闘管理
 	CombatManager combatManager;
+
+	
 
 	//リザルト画面に渡すデータ
 	ResultData resultData;

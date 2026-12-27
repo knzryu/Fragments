@@ -117,6 +117,7 @@ bool CombatManager::Update(
                 // “G‚ğ“|‚µ‚½uŠÔ‚¾‚¯•ñV‚ğ—^‚¦‚é
                 if (previousHP > 0 && enemy.IsDead())
                 {
+
                     int previousLevel = progress.GetPlayerLevel();
 
                     // Œ‚”j”‚ğ‘‚â‚·

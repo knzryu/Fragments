@@ -36,6 +36,7 @@ void GameManager::Update(
 	// クールタイムを更新
 	combatManager.UpdateCooldown(deltaTime);
 
+
 	//生存時間を加算
 	survivalTime += deltaTime;
 

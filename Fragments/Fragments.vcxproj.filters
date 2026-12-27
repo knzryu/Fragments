@@ -37,6 +37,12 @@
     <Filter Include="ソース ファイル\Boss">
       <UniqueIdentifier>{acdb8a54-0946-4134-b1bd-6f72f223d173}</UniqueIdentifier>
     </Filter>
+    <Filter Include="ヘッダー ファイル\Effect">
+      <UniqueIdentifier>{5a72f826-9117-406c-8ad9-87298ba3d870}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="ソース ファイル\Effect">
+      <UniqueIdentifier>{7c5ef89b-3ff2-4340-8ed8-dc7a456de527}</UniqueIdentifier>
+    </Filter>
   </ItemGroup>
   <ItemGroup>
     <ClCompile Include="main.cpp">

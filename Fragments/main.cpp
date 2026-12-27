@@ -21,6 +21,10 @@
 #include "TitleScene.h"
 #include "PlayerCollisionManager.h"
 
+
+// カウントダウン時間
+constexpr float COUNTDOWN_DURATION = 3.5f;
+
 // ゲームの状態をリセットする関数
 void ResetGame(
     GameManager& gameManager,
@@ -30,7 +34,8 @@ void ResetGame(
     float& nextObstacleZ,
     bool& isHazardWaiting,
     float& bossDefeatedCourseZ,
-    int& previousTime)
+    int& previousTime,
+    float& countdownTimer)
 {
     //ゲーム全体を初期状態に戻す
     gameManager.ResetRun(courseManager);
@@ -45,8 +50,9 @@ void ResetGame(
     // ボス撃破時の距離を初期化
     bossDefeatedCourseZ = 0.0f;
 
-    //ゲーム状態をPlayingに戻す
-    gameManager.SetGameState(GameState::Playing);
+    countdownTimer = COUNTDOWN_DURATION;
+
+    gameManager.SetGameState(GameState::Countdown);
 
     // ダッシュの状態を初期化
     playerController.Reset();
@@ -307,8 +313,12 @@ int WINAPI WinMain(
 
     Camera camera;
     
-
+    
     int previousTime = GetNowCount();
+
+    // カウントダウンの残り時間
+    float countdownTimer = 0.0f;
+
 
     //障害物の生成感覚
     float obstacleSpacing = 50.0f;
@@ -337,6 +347,22 @@ int WINAPI WinMain(
         if (deltaTime > 0.05f)
         {
             deltaTime = 0.05f;
+        }
+        
+        // カウントダウン中
+        if (gameManager.GetGameState() == GameState::Countdown)
+        {
+            countdownTimer -= deltaTime;
+
+            // カメラを更新
+            camera.Update(player, courseManager);
+
+            // カウントダウン終了
+            if (countdownTimer <= 0.0f)
+            {
+                countdownTimer = 0.0f;
+                gameManager.SetGameState(GameState::Playing);
+            }
         }
 
         if (gameManager.GetGameState() == GameState::Playing)
@@ -391,7 +417,7 @@ int WINAPI WinMain(
             // プレイヤーの進行位置に合わせて古い制御点を削除 
             courseManager.RemoveOldPoints(player.GetCourseZ());
 
-			// ボス戦中もPlayerは前進するが、ボス戦中はコースの生成を停止する
+			// ボス戦中もPlayerは前進
             bool canMoveForward = true;
                 
 
@@ -485,7 +511,8 @@ int WINAPI WinMain(
                     nextObstacleZ,
                     isHazardWaiting,
                     bossDefeatedCourseZ,
-                    previousTime
+                    previousTime,
+					countdownTimer
                 );
             }
         }
@@ -511,7 +538,8 @@ int WINAPI WinMain(
                     nextObstacleZ,
                     isHazardWaiting,
                     bossDefeatedCourseZ,
-                    previousTime
+                    previousTime,
+					countdownTimer
                 );
 
                 clickConsumed = true;
@@ -1029,6 +1057,54 @@ int WINAPI WinMain(
                 FALSE
             );
 
+            // カウントダウン表示
+            if (gameManager.GetGameState() == GameState::Countdown)
+            {
+                const double scale = 6.0;
+
+                const char* countdownText;
+
+                if (countdownTimer > 2.5f)
+                {
+                    countdownText = "3";
+                }
+                else if (countdownTimer > 1.5f)
+                {
+                    countdownText = "2";
+                }
+                else if (countdownTimer > 0.5f)
+                {
+                    countdownText = "1";
+                }
+                else
+                {
+                    countdownText = "GO!";
+                }
+
+                // 拡大後の文字列の幅を取得
+                int textWidth = GetDrawExtendStringWidth(
+                    scale,
+                    countdownText,
+                    -1
+                );
+
+                // 拡大後の文字列の高さを取得
+                int textHeight = static_cast<int>(GetFontSize() * scale);
+
+                // 画面中央に配置
+                int x = (1920 - textWidth) / 2;
+                int y = (1080 - textHeight) / 2;
+
+                // 大きく描画
+                DrawExtendString(
+                    x,
+                    y,
+                    scale,
+                    scale,
+                    countdownText,
+                    GetColor(255, 255, 255)
+                );
+            }
             
             //能力選択画面の描画
             if (gameManager.GetGameState() == GameState::AbilitySelect)
