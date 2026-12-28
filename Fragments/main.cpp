@@ -21,6 +21,7 @@
 #include "TitleScene.h"
 #include "PlayerCollisionManager.h"
 #include "CourseRenderer.h"
+#include "HUDRenderer.h"
 
 // カウントダウン時間
 constexpr float COUNTDOWN_DURATION = 3.5f;
@@ -42,7 +43,6 @@ void ResetGame(
 
     // ボスの状態を初期化
     bossManager.Reset();
-
 
     // ボス撃破後の待機状態を初期化
     isHazardWaiting = false;
@@ -219,6 +219,8 @@ int WINAPI WinMain(
     courseManager.Initialize();
 
     CourseRenderer courseRenderer;
+
+    HUDRenderer hudRenderer;
 
     // リザルト
     ResultScene resultScene;
@@ -728,8 +730,6 @@ int WINAPI WinMain(
             //障害物を配置
             obstacleManager.DrawAll();
             
-            
-
 
             // Playing中の射撃処理
             if (gameManager.GetGameState() == GameState::Playing)
@@ -739,119 +739,14 @@ int WINAPI WinMain(
                 {
                     gameManager.TryShot(courseManager);
                 }
-
-                // クールタイム表示
-                float cooldown = gameManager.GetShotCooldown();
-
-                if (cooldown <= 0.0f)
-                {
-                    DrawString(
-                        20, 95,
-                        "SHOT: READY",
-                        GetColor(0, 255, 0)
-                    );
-                }
-                else
-                {
-                    DrawFormatString(
-                        20, 95,
-                        GetColor(255, 180, 0),
-                        "SHOT: %.1f SEC",
-                        cooldown
-                    );
-                }
             }
-            // ボスHPバー
-            if (bossManager.IsBossActive())
-            {
-                // 現在HPと最大HPを取得
-                int currentHP = bossManager.GetBossHP();
-                int maxHP = bossManager.GetBossMaxHP();
-
-                // HPの割合を計算
-                float hpRate = 0.0f;
-
-                if (maxHP > 0)
-                {
-                    hpRate =
-                        static_cast<float>(currentHP) / maxHP;
-                }
-
-                // HP割合を0～1の範囲に制限
-                if (hpRate < 0.0f)
-                {
-                    hpRate = 0.0f;
-                }
-                else if (hpRate > 1.0f)
-                {
-                    hpRate = 1.0f;
-                }
-
-                // HPバーの位置とサイズ
-                const int barX = 660;
-                const int barY = 75;
-                const int barWidth = 600;
-                const int barHeight = 26;
-
-
-                // 現在のHPに応じたバーの長さ
-                int currentWidth =
-                    static_cast<int>(barWidth * hpRate);
-
-                // ボス名
-                DrawFormatString(
-                    barX,
-                    barY - 25,
-                    GetColor(255, 255, 255),
-                    "TITAN-01"
-                );
-
-                // HPバーの背景
-                DrawBox(
-                    barX,
-                    barY,
-                    barX + barWidth,
-                    barY + barHeight,
-                    GetColor(40, 40, 40),
-                    TRUE
-                );
-
-                // 現在HPのバー
-                if (currentWidth > 0)
-                {
-                    DrawBox(
-                        barX,
-                        barY,
-                        barX + currentWidth,
-                        barY + barHeight,
-                        GetColor(220, 35, 45),
-                        TRUE
-                    );
-                }
-
-                // HPバーの枠線
-                DrawBox(
-                    barX,
-                    barY,
-                    barX + barWidth,
-                    barY + barHeight,
-                    GetColor(255, 255, 255),
-                    FALSE
-                );
-
-                // HP数値
-                DrawFormatString(
-                    barX + barWidth + 15,
-                    barY,
-                    GetColor(255, 255, 255),
-                    "%d / %d",
-                    currentHP,
-                    maxHP
-                );
-            }
-
-
-            //---------------------------------------
+            
+            // 戦闘情報を描画 
+            hudRenderer.DrawCombatInfo(
+                bossManager,
+                gameManager.GetGameState(),
+                gameManager.GetShotCooldown()
+            );
 
             // 道路を描画
             courseRenderer.Draw(
@@ -865,180 +760,13 @@ int WINAPI WinMain(
             bulletManager.DrawAll();
 
 
-            //-----------------------------------------
-
-            //敵の撃破数を表示
-            DrawFormatString(
-                20, 20,
-                GetColor(255, 255, 255),
-                "Defeated: %d",
-                progress.GetDefeatedEnemyCount()
+            // プレイヤーのステータス情報を描画
+            hudRenderer.DrawStatusInfo(
+                player,
+                progress,
+                gameManager.GetGameState(),
+                countdownTimer
             );
-
-            DrawFormatString(
-                220, 20,
-                GetColor(255, 255, 255),
-                " %.0f M",
-                player.GetCourseZ()
-            );
-
-            //経験値表示
-            // プレイヤーのレベルを表示
-            DrawFormatString(
-                20, 45,
-                GetColor(0, 255, 255),
-                "Level: %d",
-                progress.GetPlayerLevel()
-            );
-
-            // 累計経験値と次の目標を表示
-            DrawFormatString(
-                20, 70,
-                GetColor(255, 255, 0),
-                "EXP: %d / %d",
-                progress.GetExperience(),
-                progress.GetNextLevelExp()
-            );
-
-            // 現在HPと最大HPを取得
-            int currentHP = player.GetHP();
-            int maxHP = player.GetMaxHP();
-
-            // HPの割合を計算
-            float hpRate = 0.0f;
-
-            if (maxHP > 0)
-            {
-                hpRate = static_cast<float>(currentHP) / maxHP;
-            }
-
-            // HP割合を0～1に制限
-            if (hpRate < 0.0f)
-            {
-                hpRate = 0.0f;
-            }
-            else if (hpRate > 1.0f)
-            {
-                hpRate = 1.0f;
-            }
-
-            // HPバーの位置とサイズ
-            const int barX = 20;
-            const int barY = 145;
-            const int barWidth = 200;
-            const int barHeight = 18;
-
-            // 現在HPに応じたバーの長さ
-            int currentWidth =
-                static_cast<int>(barWidth * hpRate);
-
-            // HPに応じて色を変更
-            int hpColor;
-
-            if (hpRate > 0.6f)
-            {
-                hpColor = GetColor(40, 220, 100);
-            }
-            else if (hpRate > 0.3f)
-            {
-                hpColor = GetColor(255, 200, 40);
-            }
-            else
-            {
-                hpColor = GetColor(230, 50, 50);
-            }
-
-            // HP表示
-            DrawFormatString(
-                barX,
-                barY - 22,
-                GetColor(255, 255, 255),
-                "HP: %d / %d",
-                currentHP,
-                maxHP
-            );
-
-            // HPバーの背景
-            DrawBox(
-                barX,
-                barY,
-                barX + barWidth,
-                barY + barHeight,
-                GetColor(40, 40, 40),
-                TRUE
-            );
-
-            // 現在HPのバー
-            if (currentWidth > 0)
-            {
-                DrawBox(
-                    barX,
-                    barY,
-                    barX + currentWidth,
-                    barY + barHeight,
-                    hpColor,
-                    TRUE
-                );
-            }
-
-            // HPバーの枠線
-            DrawBox(
-                barX,
-                barY,
-                barX + barWidth,
-                barY + barHeight,
-                GetColor(255, 255, 255),
-                FALSE
-            );
-
-            // カウントダウン表示
-            if (gameManager.GetGameState() == GameState::Countdown)
-            {
-                const double scale = 6.0;
-
-                const char* countdownText;
-
-                if (countdownTimer > 2.5f)
-                {
-                    countdownText = "3";
-                }
-                else if (countdownTimer > 1.5f)
-                {
-                    countdownText = "2";
-                }
-                else if (countdownTimer > 0.5f)
-                {
-                    countdownText = "1";
-                }
-                else
-                {
-                    countdownText = "GO!";
-                }
-
-                // 拡大後の文字列の幅を取得
-                int textWidth = GetDrawExtendStringWidth(
-                    scale,
-                    countdownText,
-                    -1
-                );
-
-                // 拡大後の文字列の高さを取得
-                int textHeight = static_cast<int>(GetFontSize() * scale);
-
-                // 画面中央に配置
-                int x = (1920 - textWidth) / 2;
-                int y = (1080 - textHeight) / 2;
-
-                // 大きく描画
-                DrawExtendString(
-                    x,
-                    y,
-                    scale,
-                    scale,
-                    countdownText,
-                    GetColor(255, 255, 255)
-                );
-            }
             
             //能力選択画面の描画
             if (gameManager.GetGameState() == GameState::AbilitySelect)
