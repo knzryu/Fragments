@@ -20,7 +20,7 @@
 #include "AbilitySelectScene.h"
 #include "TitleScene.h"
 #include "PlayerCollisionManager.h"
-
+#include "CourseRenderer.h"
 
 // カウントダウン時間
 constexpr float COUNTDOWN_DURATION = 3.5f;
@@ -215,7 +215,10 @@ int WINAPI WinMain(
 
     //コースの管理
     CourseManager courseManager;
+
     courseManager.Initialize();
+
+    CourseRenderer courseRenderer;
 
     // リザルト
     ResultScene resultScene;
@@ -758,12 +761,6 @@ int WINAPI WinMain(
                     );
                 }
             }
-
-
-            // CourseManagerから制御点を取得
-            const std::vector<CoursePoint>& points =
-                courseManager.GetControlPoints();
-
             // ボスHPバー
             if (bossManager.IsBossActive())
             {
@@ -853,110 +850,14 @@ int WINAPI WinMain(
                 );
             }
 
-            // コースの最後の制御点を確認
-            /*DrawFormatString(
-                20, 160,
-                GetColor(255, 255, 255),
-                "Last Control Z: %.2f",
-                points.back().z
-            );*/
 
             //---------------------------------------
 
-            // スプラインに沿った道路を描画する
-            const float roadWidth = 10.0f;
-            const float roadHeight = 0.01f;
-            const float segmentLength = 2.0f;
-
-            const int roadColor = GetColor(80, 80, 80);
-
-            // 描画するZ座標の範囲
-            // スプラインが正常に計算できる範囲
-            float minCourseZ = points[1].z;
-            float maxCourseZ = points[points.size() - 2].z;
-
-            // 道路の描画範囲
-            float startZ = floorf(
-                (player.GetCourseZ() - 100.0f) / segmentLength
-            ) * segmentLength;
-
-            float endZ = player.GetCourseZ() + 200.0f;
-
-            // 有効な範囲に制限
-            if (startZ < minCourseZ)
-            {
-                startZ = minCourseZ;
-            }
-
-            if (endZ > maxCourseZ)
-            {
-                endZ = maxCourseZ;
-            }
-
-            // Z方向に一定間隔で道路を分割
-            for (float z = startZ; z < endZ; z += segmentLength)
-            {
-                float nextZ = z + segmentLength;
-
-                // 手前側と奥側のコース中心を取得
-                CoursePoint centerNear = courseManager.GetPosition(z);
-                CoursePoint centerFar = courseManager.GetPosition(nextZ);
-
-                // それぞれの地点の右方向を取得
-                CoursePoint rightNear = courseManager.GetRight(z);
-                CoursePoint rightFar = courseManager.GetRight(nextZ);
-
-                // 手前側の左端
-                VECTOR leftNear = VGet(
-                    centerNear.x - rightNear.x * roadWidth,
-                    roadHeight,
-                    centerNear.z - rightNear.z * roadWidth
-                );
-
-                // 手前側の右端
-                VECTOR rightNearPos = VGet(
-                    centerNear.x + rightNear.x * roadWidth,
-                    roadHeight,
-                    centerNear.z + rightNear.z * roadWidth
-                );
-
-                // 奥側の左端
-                VECTOR leftFar = VGet(
-                    centerFar.x - rightFar.x * roadWidth,
-                    roadHeight,
-                    centerFar.z - rightFar.z * roadWidth
-                );
-
-                // 奥側の右端
-                VECTOR rightFarPos = VGet(
-                    centerFar.x + rightFar.x * roadWidth,
-                    roadHeight,
-                    centerFar.z + rightFar.z * roadWidth
-                );
-
-                // 三角形その1
-                DrawTriangle3D(
-                    leftNear,
-                    rightNearPos,
-                    leftFar,
-                    roadColor,
-                    TRUE
-                );
-
-                // 三角形その2
-                DrawTriangle3D(
-                    rightNearPos,
-                    rightFarPos,
-                    leftFar,
-                    roadColor,
-                    TRUE
-                );
-
-                //道路の左右にネオンラインを描画
-                DrawLine3D(leftNear, leftFar, GetColor(0, 255, 255));
-                DrawLine3D(rightNearPos, rightFarPos, GetColor(0, 255, 255));
-            }
-
+            // 道路を描画
+            courseRenderer.Draw(
+                courseManager,
+                player.GetCourseZ()
+            );
             //道路描画の後に
             //ボスの描画
             bossManager.Draw();

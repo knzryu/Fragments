@@ -144,6 +144,7 @@
     <ClCompile Include="Collision.cpp" />
     <ClCompile Include="CombatManager.cpp" />
     <ClCompile Include="CourseManager.cpp" />
+    <ClCompile Include="CourseRenderer.cpp" />
     <ClCompile Include="Enemy.cpp" />
     <ClCompile Include="EnemyManager.cpp" />
     <ClCompile Include="GameManager.cpp" />
@@ -170,6 +171,7 @@
     <ClInclude Include="Collision.h" />
     <ClInclude Include="CombatManager.h" />
     <ClInclude Include="CourseManager.h" />
+    <ClInclude Include="CourseRenderer.h" />
     <ClInclude Include="Enemy.h" />
     <ClInclude Include="EnemyManager.h" />
     <ClInclude Include="GameManager.h" />
