@@ -1,5 +1,4 @@
-#ifndef ENEMY_MANAGER_H
-#define ENEMY_MANAGER_H
+#pragma once
 
 #include <vector>
 #include "Enemy.h"
@@ -62,4 +61,3 @@ public:
     void RemoveInactiveEnemies(float playerCourseZ);
 };
 
-#endif

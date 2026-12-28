@@ -1,5 +1,4 @@
-#ifndef BULLET_MANAGER_H 
-#define BULLET_MANAGER_H
+#pragma once
 
 #include <vector>
 #include "Bullet.h"
@@ -51,4 +50,3 @@ public:
     void RemoveOutOfRangeBullets(float playerCourseZ);
 };
 
-#endif

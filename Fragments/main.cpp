@@ -36,7 +36,8 @@ void ResetGame(
     bool& isHazardWaiting,
     float& bossDefeatedCourseZ,
     int& previousTime,
-    float& countdownTimer)
+    float& countdownTimer,
+    GameState nextState)
 {
     //ゲーム全体を初期状態に戻す
     gameManager.ResetRun(courseManager);
@@ -50,9 +51,18 @@ void ResetGame(
     // ボス撃破時の距離を初期化
     bossDefeatedCourseZ = 0.0f;
 
-    countdownTimer = COUNTDOWN_DURATION;
+    // 遷移先に応じてカウントダウンを設定 
+    if (nextState == GameState::Countdown)
+    {
+        countdownTimer = COUNTDOWN_DURATION;
+    }
+    else
+    {
+        countdownTimer = 0.0f;
+    }
 
-    gameManager.SetGameState(GameState::Countdown);
+    // 遷移先のゲーム状態を設定 
+    gameManager.SetGameState(nextState);
 
     // ダッシュの状態を初期化
     playerController.Reset();
@@ -61,7 +71,7 @@ void ResetGame(
     nextObstacleZ = 100.0f;
 
 
-    // 前回時刻を更新して、時間差をリセット
+    //
     previousTime = GetNowCount();
 }
 
@@ -550,7 +560,8 @@ int WINAPI WinMain(
                     isHazardWaiting,
                     bossDefeatedCourseZ,
                     previousTime,
-					countdownTimer
+					countdownTimer,
+                    GameState::Countdown
                 );
             }
         }
@@ -577,7 +588,8 @@ int WINAPI WinMain(
                     isHazardWaiting,
                     bossDefeatedCourseZ,
                     previousTime,
-					countdownTimer
+					countdownTimer,
+                    GameState::Countdown
                 );
 
                 clickConsumed = true;
@@ -589,29 +601,19 @@ int WINAPI WinMain(
                 // コースを初期状態に戻す
                 courseManager.Initialize();
 
-                // ゲームデータをリセット
-                gameManager.ResetRun(courseManager);
-
-                // ボスの状態を初期化
-                bossManager.Reset();
-
-                // ボス撃破後の待機状態を初期化
-                isHazardWaiting = false;
-
-                // ボス撃破時の距離を初期化
-                bossDefeatedCourseZ = 0.0f;
-
-                // プレイヤーコントローラーもリセット
-                playerController.Reset();
-
-                // 障害物の生成位置をリセット
-                nextObstacleZ = 50.0f;
-
-                // 時間をリセット
-                previousTime = GetNowCount();
-
-                // タイトル画面に戻す
-                gameManager.SetGameState(GameState::Title);
+                // ゲーム全体をリセットしてタイトルへ戻る
+                ResetGame(
+                    gameManager,
+                    playerController,
+                    bossManager,
+                    courseManager,
+                    nextObstacleZ,
+                    isHazardWaiting,
+                    bossDefeatedCourseZ,
+                    previousTime,
+                    countdownTimer,
+                    GameState::Title
+                );
 
                 //クリック入力
                 clickConsumed = true;
