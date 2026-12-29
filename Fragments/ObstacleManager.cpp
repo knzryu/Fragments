@@ -1,5 +1,6 @@
 #include "ObstacleManager.h"
 #include"DxLib.h"
+#include "CourseManager.h"
 
 #include <string>
 
@@ -32,19 +33,6 @@ void ObstacleManager::ReleaseModel()
     }
 }
 
-
-// ŠÇ—‚µ‚Ä‚¢‚éáŠQ•¨‚ÌŒÂ”‚ğæ“¾‚·‚é
-int ObstacleManager::GetCount() const
-{
-    return static_cast<int>(obstacles.size());
-}
-
-// w’è‚µ‚½”Ô†‚ÌáŠQ•¨‚ğæ“¾‚·‚é
-Obstacle& ObstacleManager::GetObstacle(int index)
-{
-    return obstacles[index];
-}
-
 // áŠQ•¨¶¬ŠÖ”
 void ObstacleManager::SpawnObstacle(
     float courseZ,
@@ -72,11 +60,26 @@ void ObstacleManager::SpawnObstacle(
     obstacles.push_back(obstacle);
 }
 
-// áŠQ•¨‚ğ‰Šúó‘Ô‚É–ß‚·
-void ObstacleManager::Reset()
+// áŠQ•¨‚Ì©“®¶¬‚ğXV
+void ObstacleManager::Update(
+    float playerCourseZ,
+    const CourseManager& courseManager)
 {
-    // áŠQ•¨‚ğ‚·‚×‚Äíœ
-    obstacles.clear();
+    // Ÿ‚ÌáŠQ•¨‚Ü‚Å100mˆÈ“à‚É‚È‚Á‚½‚ç¶¬‚·‚é
+    if (playerCourseZ + 100.0f >= nextSpawnZ)
+    {
+        SpawnObstacle(nextSpawnZ, courseManager);
+
+        // Ÿ‚Ì¶¬ˆÊ’u‚Öi‚ß‚é
+        nextSpawnZ += SPAWN_INTERVAL;
+    }
+}
+
+// áŠQ•¨‚Ì¶¬ÄŠJˆÊ’u‚ğİ’è
+void ObstacleManager::ResetSpawnPosition(float playerCourseZ)
+{
+    // ƒvƒŒƒCƒ„[‚Ì100mæ‚©‚ç¶¬‚ğÄŠJ‚·‚é
+    nextSpawnZ = playerCourseZ + 100.0f;
 }
 
 // ƒvƒŒƒCƒ„[‚ÌŒã•û‚É—£‚ê‚½áŠQ•¨‚ğíœ‚·‚é
@@ -93,6 +96,32 @@ void ObstacleManager::RemovePassedObstacles(float playerZ)
             obstacles.erase(obstacles.begin() + i);
         }
     }
+}
+
+// áŠQ•¨‚¾‚¯‚ğ‘Síœ
+void ObstacleManager::Clear()
+{
+    obstacles.clear();
+}
+
+// áŠQ•¨‚Æ¶¬ˆÊ’u‚ğ‰Šúó‘Ô‚É–ß‚·
+void ObstacleManager::Reset()
+{
+    Clear();
+
+    nextSpawnZ = 100.0f;
+}
+
+// ŠÇ—‚µ‚Ä‚¢‚éáŠQ•¨‚ÌŒÂ”‚ğæ“¾‚·‚é
+int ObstacleManager::GetCount() const
+{
+    return static_cast<int>(obstacles.size());
+}
+
+// w’è‚µ‚½”Ô†‚ÌáŠQ•¨‚ğæ“¾‚·‚é
+Obstacle& ObstacleManager::GetObstacle(int index)
+{
+    return obstacles[index];
 }
 
 // áŠQ•¨‚ğ‚·‚×‚Ä•`‰æ‚·‚é

@@ -32,7 +32,6 @@ void ResetGame(
     PlayerController& playerController,
     BossManager& bossManager,
     const CourseManager& courseManager,
-    float& nextObstacleZ,
     bool& isHazardWaiting,
     float& bossDefeatedCourseZ,
     int& previousTime,
@@ -67,11 +66,7 @@ void ResetGame(
     // ダッシュの状態を初期化
     playerController.Reset();
 
-    // 次の障害物の生成位置を初期化
-    nextObstacleZ = 100.0f;
-
-
-    //
+   
     previousTime = GetNowCount();
 }
 
@@ -367,11 +362,6 @@ int WINAPI WinMain(
     // カウントダウンの残り時間
     float countdownTimer = 0.0f;
 
-
-    //障害物の生成感覚
-    float obstacleSpacing = 50.0f;
-    //障害物初期生成位置
-    float nextObstacleZ =100.0f;
     // ボス撃破後の敵・障害物の再開管理
     bool isHazardWaiting = false;
 
@@ -441,7 +431,7 @@ int WINAPI WinMain(
 
                 // 敵と障害物を削除
                 enemyManager.Clear();
-                obstacleManager.Reset();
+                obstacleManager.Clear();
             }
 
             // NormalからWarningに切り替わった瞬間
@@ -452,7 +442,7 @@ int WINAPI WinMain(
                 enemyManager.Clear();
 
                 // 障害物をすべて削除
-                obstacleManager.Reset();
+                obstacleManager.Clear();
             }
 
 
@@ -483,8 +473,8 @@ int WINAPI WinMain(
                 // 敵の生成位置をリセット
                 enemyManager.ResetSpawnPosition(player.GetCourseZ());
 
-                // 障害物の生成位置をリセット
-                nextObstacleZ = player.GetCourseZ() + 100.0f;
+                // 障害物の生成位置をリセット 
+                obstacleManager.ResetSpawnPosition(player.GetCourseZ());
             }
 
             
@@ -509,20 +499,14 @@ int WINAPI WinMain(
             obstacleManager.RemovePassedObstacles(player.GetCourseZ());
 
 
-            // 通常ラン中、かつボス撃破後の待機が終了している場合だけ障害物を生成する
+            // 通常ラン中だけ障害物を自動生成する 
             if (bossManager.GetPhase() == BossPhase::Normal &&
                 !isHazardWaiting)
             {
-                // 次の障害物まで100m以内になったら生成する
-                if (player.GetCourseZ() + 100.0f >= nextObstacleZ)
-                {
-                    obstacleManager.SpawnObstacle(
-                        nextObstacleZ,
-                        courseManager
-                    );
-
-                    nextObstacleZ += obstacleSpacing;
-                }
+                obstacleManager.Update(
+                    player.GetCourseZ(),
+                    courseManager
+                );
             }
 
             // カメラを設定
@@ -556,7 +540,6 @@ int WINAPI WinMain(
                     playerController,
                     bossManager,
                     courseManager,
-                    nextObstacleZ,
                     isHazardWaiting,
                     bossDefeatedCourseZ,
                     previousTime,
@@ -584,7 +567,6 @@ int WINAPI WinMain(
                     playerController,
                     bossManager,
                     courseManager,
-                    nextObstacleZ,
                     isHazardWaiting,
                     bossDefeatedCourseZ,
                     previousTime,
@@ -607,7 +589,6 @@ int WINAPI WinMain(
                     playerController,
                     bossManager,
                     courseManager,
-                    nextObstacleZ,
                     isHazardWaiting,
                     bossDefeatedCourseZ,
                     previousTime,
