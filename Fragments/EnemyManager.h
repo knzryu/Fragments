@@ -1,8 +1,9 @@
 #pragma once
 
-#include <vector>
 #include "Enemy.h"
-#include "CourseManager.h"
+#include <vector>
+
+class CourseManager;
 
 class EnemyManager
 {

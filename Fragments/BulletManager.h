@@ -1,9 +1,11 @@
 #pragma once
 
-#include <vector>
+
 #include "Bullet.h"
-#include "CourseManager.h"
-#include <array>
+
+#include <vector>
+
+class CourseManager;
 
 class BulletManager
 {
@@ -12,12 +14,9 @@ private:
     std::vector<Bullet> bullets;
 
   
-
 public:
     // 弾の初期化
     void Initialize();
-
-  
 
     // 弾の生成
     void SpawnBullet(

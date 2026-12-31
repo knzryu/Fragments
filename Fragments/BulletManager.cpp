@@ -1,4 +1,5 @@
 #include "BulletManager.h"
+#include "CourseManager.h"
 
 // 弾の初期化 
 void BulletManager::Initialize()

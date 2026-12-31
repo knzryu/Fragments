@@ -1,12 +1,14 @@
 #include "DxLib.h"
-#include"Player.h"
-#include"ObstacleManager.h"
+
+#include "Player.h"
+#include "ObstacleManager.h"
 #include "GameManager.h"
-#include <cstdio>
-#include <math.h>
-#include "Spline.h"
 #include "CourseManager.h"
-#include <algorithm>
+
+#include "PlayerProgress.h"  
+#include "EnemyManager.h"    
+#include "BulletManager.h"   
+
 #include "PlayerController.h"
 #include "Camera.h"
 #include "ResultScene.h"
@@ -17,6 +19,10 @@
 #include "PlayerCollisionManager.h"
 #include "CourseRenderer.h"
 #include "HUDRenderer.h"
+
+#include <cstdio>
+#include <math.h>
+#include <algorithm>
 
 // カウントダウン時間
 constexpr float COUNTDOWN_DURATION = 3.5f;
@@ -481,8 +487,6 @@ int WINAPI WinMain(
             }
         }
 
-      
-        
         //能力選択画面（いずれ分離する予定）
         if (gameManager.GetGameState() == GameState::AbilitySelect && leftClickDown)
         {

@@ -1,10 +1,11 @@
 #pragma once
 
-#include "EnemyManager.h"
-#include "BulletManager.h"
-#include "PlayerProgress.h"
-#include "BossManager.h"
-#include "Player.h"
+// ‘O•ûéŒ¾
+class EnemyManager;
+class BulletManager;
+class PlayerProgress;
+class BossManager;
+class Player;
 
 
 class CombatManager

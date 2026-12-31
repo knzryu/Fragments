@@ -1,5 +1,8 @@
 #include "DxLib.h"
+
 #include "EnemyManager.h"
+#include "CourseManager.h"
+
 #include <cstdio>
 
 // 敵モデルの読み込み
