@@ -1,24 +1,27 @@
 #pragma once
 
-#include <vector>
 #include "Player.h"
 #include "ObstacleManager.h"
-#include "Enemy.h"
 #include "PlayerProgress.h"
 #include "EnemyManager.h"
 #include "BulletManager.h"
-#include "CourseManager.h"
 #include "CombatManager.h"
 #include "GameState.h"
 #include "ResultData.h"
 
+//前方宣言 
+class CourseManager;
+class BossManager;
 
 class GameManager
 {
 private:
+
+	//ゲームの更新
+	void Update(float deltaTime, const CourseManager& courseManager);
+
 	//タイトルステート
 	GameState gameState = GameState::Title;
-
 
 	//プレイヤーオブジェクト
 	Player player;
@@ -38,8 +41,6 @@ private:
 	// 戦闘管理
 	CombatManager combatManager;
 
-	
-
 	//リザルト画面に渡すデータ
 	ResultData resultData;
 
@@ -49,6 +50,12 @@ private:
 	// ゲームオーバー処理が完了したか
 	bool resultInitialized = false;
 
+	// ボス撃破後の敵・障害物の生成待機状態
+	bool isHazardWaiting = false;
+
+	// ボス撃破時のプレイヤー進行距離
+	float bossDefeatedCourseZ = 0.0f;
+
 public:
 	//ゲームの初期化
 	bool Initialize(const CourseManager& courseManager);
@@ -56,11 +63,15 @@ public:
 	// ゲーム内リソースの解放
 	void Finalize();
 
+	// ゲーム進行全体の更新
+	void UpdateGameplay(
+		float deltaTime,
+		CourseManager& courseManager,
+		BossManager& bossManager
+	);
+
 	//ゲーム全体のリセット
 	void ResetRun(const CourseManager& courseManager);
-
-	//ゲームの更新
-	void Update(float deltaTime, const CourseManager& courseManager,bool canMoveForward);
 
 	// ゲーム状態を取得
 	GameState GetGameState() const;
@@ -86,32 +97,12 @@ public:
 	//BulletManagerを取得　
 	BulletManager& GetBulletManager();
 
-	// 敵の撃破数を増やす
-	void AddDefeatedEnemyCount();
-
-	// 経験値を追加する
-	void AddExperience(int amount);
-
-	// 撃破数を取得する
-	int GetDefeatedEnemyCount() const;
-
-	// 経験値を取得する
-	int GetExperience() const;
-
-	// レベルを取得する
-	int GetPlayerLevel() const;
-
-	// 次のレベルに必要な経験値を取得する
-	int GetNextLevelExp() const;
-
-	// 戦闘処理を実行 
 	// 弾の更新と戦闘処理を実行
 	bool UpdateBulletsAndCombat(
 		float deltaTime,
 		const CourseManager& courseManager,
 		BossManager& bossManager
 	);
-
 
 	//リザルトデータを取得
 	const ResultData& GetResultData() const;
@@ -126,6 +117,3 @@ public:
 	void CreateResult();
 
 };
-
-
-

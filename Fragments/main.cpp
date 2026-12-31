@@ -1,10 +1,5 @@
 #include "DxLib.h"
-#include <vector>
 #include"Player.h"
-#include"Obstacle.h"
-#include"Collision.h"
-#include"Enemy.h"
-#include"Bullet.h"
 #include"ObstacleManager.h"
 #include "GameManager.h"
 #include <cstdio>
@@ -32,8 +27,6 @@ void ResetGame(
     PlayerController& playerController,
     BossManager& bossManager,
     const CourseManager& courseManager,
-    bool& isHazardWaiting,
-    float& bossDefeatedCourseZ,
     int& previousTime,
     float& countdownTimer,
     GameState nextState)
@@ -43,12 +36,6 @@ void ResetGame(
 
     // ボスの状態を初期化
     bossManager.Reset();
-
-    // ボス撃破後の待機状態を初期化
-    isHazardWaiting = false;
-
-    // ボス撃破時の距離を初期化
-    bossDefeatedCourseZ = 0.0f;
 
     // 遷移先に応じてカウントダウンを設定 
     if (nextState == GameState::Countdown)
@@ -362,13 +349,6 @@ int WINAPI WinMain(
     // カウントダウンの残り時間
     float countdownTimer = 0.0f;
 
-    // ボス撃破後の敵・障害物の再開管理
-    bool isHazardWaiting = false;
-
-    // ボス撃破時のプレイヤー進行距離
-    float bossDefeatedCourseZ = 0.0f;
-
-
     //Windowsから送られてくるメッセージを処理するためのDx関数
     while (ProcessMessage() == 0)
     {
@@ -405,111 +385,17 @@ int WINAPI WinMain(
 
         if (gameManager.GetGameState() == GameState::Playing)
         {
-
-            // 更新前のボス進行状態を保存
-            BossPhase previousPhase = bossManager.GetPhase();
-
-
-            // ボスの出現・アニメーションを更新
-            bossManager.Update(
-                player.GetCourseZ(),
-                deltaTime,
-                courseManager
-            );
-
-
-            // 更新後のボス進行状態を取得
-            BossPhase currentPhase = bossManager.GetPhase();
-            // ボス撃破によってBattleからNormalに戻った瞬間
-            if (previousPhase == BossPhase::Battle &&
-                currentPhase == BossPhase::Normal)
-            {
-                isHazardWaiting = true;
-
-                // 撃破時のプレイヤー位置を記録
-                bossDefeatedCourseZ = player.GetCourseZ();
-
-                // 敵と障害物を削除
-                enemyManager.Clear();
-                obstacleManager.Clear();
-            }
-
-            // NormalからWarningに切り替わった瞬間
-            if (previousPhase == BossPhase::Normal &&
-                currentPhase == BossPhase::Warning)
-            {
-                // 敵をすべて削除
-                enemyManager.Clear();
-
-                // 障害物をすべて削除
-                obstacleManager.Clear();
-            }
-
-
             // プレイヤーの入力・左右移動
             playerController.Update(player, deltaTime);
 
-            // プレイヤーの進行位置に合わせてコースを追加生成
-            courseManager.UpdateCourse(player.GetCourseZ());
-
-            // プレイヤーの進行位置に合わせて古い制御点を削除 
-            courseManager.RemoveOldPoints(player.GetCourseZ());
-
-			// ボス戦中もPlayerは前進
-            bool canMoveForward = true;
-                
-
-            gameManager.Update(
+            // ゲーム進行全体を更新
+            gameManager.UpdateGameplay(
                 deltaTime,
                 courseManager,
-                canMoveForward
+                bossManager
             );
-            // ボス撃破後、30m進んだら敵と障害物の生成を再開
-            if (isHazardWaiting &&
-                player.GetCourseZ() >= bossDefeatedCourseZ + 30.0f)
-            {
-                isHazardWaiting = false;
 
-                // 敵の生成位置をリセット
-                enemyManager.ResetSpawnPosition(player.GetCourseZ());
-
-                // 障害物の生成位置をリセット 
-                obstacleManager.ResetSpawnPosition(player.GetCourseZ());
-            }
-
-            
-            // 通常ラン中だけ敵を自動生成する
-            if (bossManager.GetPhase() == BossPhase::Normal &&
-                !isHazardWaiting)
-            {
-                enemyManager.Update(
-                    player.GetCourseZ(),
-                    courseManager
-                );
-            }
-
-
-            //毎フレーム、アニメーションの時間を進める
-            player.UpdateAnimation(deltaTime);
-
-            // ダメージ演出・無敵時間を更新
-            player.UpdateDamageEffect(deltaTime);
-
-            // プレイヤーの後方にある障害物を削除する
-            obstacleManager.RemovePassedObstacles(player.GetCourseZ());
-
-
-            // 通常ラン中だけ障害物を自動生成する 
-            if (bossManager.GetPhase() == BossPhase::Normal &&
-                !isHazardWaiting)
-            {
-                obstacleManager.Update(
-                    player.GetCourseZ(),
-                    courseManager
-                );
-            }
-
-            // カメラを設定
+            // カメラを更新
             camera.Update(player, courseManager);
         }
         
@@ -540,8 +426,6 @@ int WINAPI WinMain(
                     playerController,
                     bossManager,
                     courseManager,
-                    isHazardWaiting,
-                    bossDefeatedCourseZ,
                     previousTime,
 					countdownTimer,
                     GameState::Countdown
@@ -567,8 +451,6 @@ int WINAPI WinMain(
                     playerController,
                     bossManager,
                     courseManager,
-                    isHazardWaiting,
-                    bossDefeatedCourseZ,
                     previousTime,
 					countdownTimer,
                     GameState::Countdown
@@ -589,8 +471,6 @@ int WINAPI WinMain(
                     playerController,
                     bossManager,
                     courseManager,
-                    isHazardWaiting,
-                    bossDefeatedCourseZ,
                     previousTime,
                     countdownTimer,
                     GameState::Title

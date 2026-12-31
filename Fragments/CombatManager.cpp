@@ -1,6 +1,12 @@
 #include "CombatManager.h"
+
+#include "EnemyManager.h"
+#include "BulletManager.h"
+#include "PlayerProgress.h"
+#include "BossManager.h"
+#include "Player.h"
 #include "Enemy.h"
-#include "Collision.h"
+
 #include <cmath>
 
 // クールタイム初期化

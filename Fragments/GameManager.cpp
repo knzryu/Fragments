@@ -1,6 +1,6 @@
 #include "GameManager.h"
-#include "ResultData.h"
-
+#include "CourseManager.h"
+#include "BossManager.h"
 
 //ゲームの初期化
 bool GameManager::Initialize(const CourseManager& courseManager)
@@ -23,6 +23,9 @@ bool GameManager::Initialize(const CourseManager& courseManager)
 	resultData = ResultData{};
 	resultInitialized = false;
 
+	isHazardWaiting = false;
+	bossDefeatedCourseZ = 0.0f;
+
 	return true;
 }
 
@@ -30,25 +33,108 @@ bool GameManager::Initialize(const CourseManager& courseManager)
 // ゲームの更新
 void GameManager::Update(
 	float deltaTime,
-	const CourseManager& courseManager,
-	bool canMoveForward)
+	const CourseManager& courseManager)
 {
 	// クールタイムを更新
 	combatManager.UpdateCooldown(deltaTime);
 
-
 	//生存時間を加算
 	survivalTime += deltaTime;
 
-
-	// ボス戦以外では前進
-	if (canMoveForward)
-	{
-		player.MoveForward(deltaTime);
-	}
+	player.MoveForward(deltaTime);
 
 	// コース上の位置からワールド座標を計算
 	player.UpdateCoursePosition(courseManager);
+}
+
+// ゲーム進行全体の更新
+void GameManager::UpdateGameplay(
+	float deltaTime,
+	CourseManager& courseManager,
+	BossManager& bossManager)
+{
+	// 更新前のボス進行状態を保存
+	BossPhase previousPhase = bossManager.GetPhase();
+
+	// ボスの出現・アニメーションを更新
+	bossManager.Update(
+		player.GetCourseZ(),
+		deltaTime,
+		courseManager
+	);
+
+	// 更新後のボス進行状態を取得
+	BossPhase currentPhase = bossManager.GetPhase();
+
+	// ボス撃破によってBattleからNormalに戻った瞬間
+	if (previousPhase == BossPhase::Battle &&
+		currentPhase == BossPhase::Normal)
+	{
+		isHazardWaiting = true;
+
+		// 撃破時のプレイヤー位置を記録
+		bossDefeatedCourseZ = player.GetCourseZ();
+
+		// 敵と障害物を削除
+		enemyManager.Clear();
+		obstacleManager.Clear();
+	}
+
+	// NormalからWarningに切り替わった瞬間
+	if (previousPhase == BossPhase::Normal &&
+		currentPhase == BossPhase::Warning)
+	{
+		enemyManager.Clear();
+		obstacleManager.Clear();
+	}
+
+	// プレイヤーの進行位置に合わせてコースを更新
+	courseManager.UpdateCourse(player.GetCourseZ());
+
+	// 古い制御点を削除
+	courseManager.RemoveOldPoints(player.GetCourseZ());
+
+	// プレイヤーを前進させる
+	Update(deltaTime, courseManager);
+
+	// ボス撃破後、30m進んだら敵と障害物の生成を再開
+	if (isHazardWaiting &&
+		player.GetCourseZ() >= bossDefeatedCourseZ + 30.0f)
+	{
+		isHazardWaiting = false;
+
+		enemyManager.ResetSpawnPosition(player.GetCourseZ());
+		obstacleManager.ResetSpawnPosition(player.GetCourseZ());
+	}
+
+	// 通常ラン中だけ敵を自動生成する
+	if (bossManager.GetPhase() == BossPhase::Normal &&
+		!isHazardWaiting)
+	{
+		enemyManager.Update(
+			player.GetCourseZ(),
+			courseManager
+		);
+	}
+
+	// プレイヤーアニメーションを更新
+	player.UpdateAnimation(deltaTime);
+
+	// ダメージ演出・無敵時間を更新
+	player.UpdateDamageEffect(deltaTime);
+
+	// プレイヤーの後方にある障害物を削除
+	obstacleManager.RemovePassedObstacles(player.GetCourseZ());
+
+	// 通常ラン中だけ障害物を自動生成する
+	if (bossManager.GetPhase() == BossPhase::Normal &&
+		!isHazardWaiting)
+	{
+		obstacleManager.Update(
+			player.GetCourseZ(),
+			courseManager
+		);
+	}
 }
 
 //ゲームの描画
@@ -173,6 +259,12 @@ void GameManager::ResetRun(const CourseManager& courseManager)
 	//弾を全て削除 
 	bulletManager.Initialize();
 
+	// ボス撃破後の待機状態を初期化
+	isHazardWaiting = false;
+
+	// ボス撃破時の距離を初期化
+	bossDefeatedCourseZ = 0.0f;
+
 	// リザルト関連データを初期化
 	survivalTime = 0.0f;
 	resultData = ResultData{};
@@ -221,4 +313,3 @@ void GameManager::Finalize()
 	// 障害物モデルを解放
 	obstacleManager.ReleaseModel();
 }
-
